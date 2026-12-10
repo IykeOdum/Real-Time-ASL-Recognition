@@ -38,6 +38,12 @@ Cross-validation accuracy by K (training set only):
 
 **How to read these numbers.** The test set has only 12 videos, so a single mistake would move accuracy by about 8 points, and a perfect score is still consistent with a much lower true accuracy. The cross-validation figure is the more conservative estimate. Accuracy falls as K increases; with only 9 training videos per sign in each CV fold, any K above 9 must include neighbors from other signs.
 
+## Dataset expansion experiment
+
+The separate [dataset expansion notebook](notebooks/ASL_Recognition_Dataset_Expansion.ipynb) extends the vocabulary to eight signs. It selects examples across signers when metadata is available, checks usable videos per sign, requires at least 8 training and 2 held-out videos per sign, summarizes landmarks across five video positions, and compares KNN, RBF SVM, and Extra Trees using training-only macro-F1 cross-validation. Its results are intentionally not merged with the baseline table above: the expansion uses a signer-separated test split when possible, which is a harder and more realistic evaluation.
+
+The expansion notebook must be rerun in Colab to produce new metrics. Its source dataset currently limits the balanced sample to the least represented selected sign; improving that class's data coverage requires adding more videos, ideally from more signers.
+
 ## Pipeline
 
 1. **Load data.** Download the WLASL video dataset from Kaggle (`waseemnagahhenes/sign-language-dataset-wlasl-videos`) with `kagglehub`. This copy has 12,505 videos across 2,000 signs, organized as one folder per sign, with no JSON annotation files and therefore no signer metadata.
