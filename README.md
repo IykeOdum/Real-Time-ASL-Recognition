@@ -44,6 +44,17 @@ The separate [dataset expansion notebook](notebooks/ASL_Recognition_Dataset_Expa
 
 The expansion notebook must be rerun in Colab to produce new metrics. Its source dataset currently limits the balanced sample to the least represented selected sign; improving that class's data coverage requires adding more videos, ideally from more signers.
 
+## Real-time webcam demo
+
+The expansion notebook creates the eight-sign model used by `scripts/live_webcam.py`. The model artifact is not committed to the repository.
+
+1. Rerun the updated `notebooks/ASL_Recognition_Dataset_Expansion.ipynb`, then download the results ZIP from the notebook's final cell.
+2. Copy `asl_model.pkl` from the ZIP into `artifacts/asl_model.pkl`.
+3. In a local Python 3.10–3.12 environment, install project dependencies with `pip install -r requirements.txt`.
+4. Run `python scripts/live_webcam.py`. The script downloads the MediaPipe hand-landmarker task file into `artifacts/` on first use and opens the default camera. Press **Q** or **Esc** in the camera window to quit.
+
+The live demo collects five hand-landmark frames over roughly one second, matching the expansion model's 252-feature input. It overlays the predicted sign and the highest class probability. That probability is an estimate, not a guarantee of correctness or a fully calibrated confidence score. To display “Uncertain” below a threshold, for example, run `python scripts/live_webcam.py --min-confidence 0.55` and tune the threshold using validation examples. The webcam loop is for isolated signs, not continuous sentence recognition.
+
 ## Pipeline
 
 1. **Load data.** Download the WLASL video dataset from Kaggle (`waseemnagahhenes/sign-language-dataset-wlasl-videos`) with `kagglehub`. This copy has 12,505 videos across 2,000 signs, organized as one folder per sign, with no JSON annotation files and therefore no signer metadata.

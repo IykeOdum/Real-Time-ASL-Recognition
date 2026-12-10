@@ -32,6 +32,10 @@ env/
 # ---------- Notebooks ----------
 .ipynb_checkpoints/
 
+# ---------- Local model and MediaPipe artifacts ----------
+artifacts/*
+!artifacts/.gitkeep
+
 # ---------- Saved models / large artifacts ----------
 # Figures and metrics ARE committed; model files are not by default.
 results/models/*

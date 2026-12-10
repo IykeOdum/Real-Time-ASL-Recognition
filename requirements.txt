@@ -10,7 +10,9 @@ scikit-learn>=1.4
 scipy>=1.11
 joblib>=1.3
 
-# --- Image loading (no computer vision pipeline needed yet) ---
+# --- Computer vision runtime (offline extraction and webcam demo) ---
+mediapipe
+opencv-python
 pillow>=10.0
 
 # --- Plots / reporting ---
