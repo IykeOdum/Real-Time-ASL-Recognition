@@ -53,6 +53,10 @@ The expansion notebook creates the eight-sign model used by `scripts/live_webcam
 3. In a local Python 3.10–3.12 environment, install project dependencies with `pip install -r requirements.txt`.
 4. Run `python scripts/live_webcam.py`. The script downloads the MediaPipe hand-landmarker task file into `artifacts/` on first use and opens the default camera. Press **Q** or **Esc** in the camera window to quit.
 
+If the script says the model does not provide `predict_proba()`, the file in `artifacts/asl_model.pkl` is an older export. Rerun the expansion notebook through its final download cell and replace that file with the newly downloaded model. The export cell checks that the selected model supports probability estimates before saving. Do not just set an SVM's `probability` option after loading it; that calibration is learned during fitting.
+
+The notebook records its `scikit_learn_version` in `experiment_settings.json`. Pickled scikit-learn models should be loaded with the same scikit-learn version used to train them. If you see an `InconsistentVersionWarning`, install that recorded version in the environment used to run the webcam (for example, `pip install "scikit-learn==1.6.1"` if the settings file says `1.6.1`), then rerun the webcam. The warning alone does not cause the missing-`predict_proba()` error; replacing the stale model fixes that separate problem.
+
 The live demo collects five hand-landmark frames over roughly one second, matching the expansion model's 252-feature input. It overlays the predicted sign and the highest class probability. That probability is an estimate, not a guarantee of correctness or a fully calibrated confidence score. To display “Uncertain” below a threshold, for example, run `python scripts/live_webcam.py --min-confidence 0.55` and tune the threshold using validation examples. The webcam loop is for isolated signs, not continuous sentence recognition.
 
 ## Pipeline

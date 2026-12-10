@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, deque
 from pathlib import Path
+import sys
 import time
 import urllib.request
 
@@ -81,8 +82,13 @@ def load_model(path: Path):
         )
     if not callable(getattr(model, "predict_proba", None)):
         raise ValueError(
-            "This model does not provide predict_proba(). Rerun the updated "
-            "expansion notebook; its SVM candidate enables probability estimates."
+            f"The model at {path} does not provide predict_proba(), so it cannot "
+            "run with this webcam demo. This usually means the artifact is stale. "
+            "Rerun notebooks/ASL_Recognition_Dataset_Expansion.ipynb, download "
+            "the newly generated asl_model.pkl, and replace this file. The "
+            "notebook's SVM candidate enables probability estimates; do not try "
+            "to fix this by changing the loaded model's probability setting, "
+            "because calibration must be learned during training."
         )
     return model
 
@@ -151,6 +157,21 @@ def main() -> None:
     )
     capture = cv2.VideoCapture(args.camera)
     if not capture.isOpened():
+        capture.release()
+        if sys.platform.startswith("linux"):
+            try:
+                running_in_wsl = "microsoft" in Path("/proc/version").read_text(
+                    encoding="utf-8", errors="ignore"
+                ).lower()
+            except OSError:
+                running_in_wsl = False
+            if running_in_wsl:
+                raise RuntimeError(
+                    "No camera is available to OpenCV in WSL. WSL does not expose "
+                    "the built-in Windows webcam as /dev/video0 by default. Run "
+                    "this script with a Windows Python environment, or configure "
+                    "USB/IP pass-through for a supported external USB camera."
+                )
         raise RuntimeError(
             f"Could not open camera {args.camera}. Try another --camera index."
         )
