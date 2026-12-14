@@ -34,7 +34,9 @@ env/
 
 # ---------- Local model and MediaPipe artifacts ----------
 artifacts/*
+!artifacts/asl_model.pkl
 !artifacts/.gitkeep
+
 
 # ---------- Saved models / large artifacts ----------
 # Figures and metrics ARE committed; model files are not by default.

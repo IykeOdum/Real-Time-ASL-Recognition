@@ -69,10 +69,28 @@ def draw_text_panel(frame: np.ndarray, lines: list[str]) -> None:
     font_scale = 0.68
     line_height = 30
     padding = 12
-    panel_height = padding * 2 + line_height * len(lines)
-    cv2.rectangle(frame, (12, 12), (min(frame.shape[1] - 12, 560), panel_height),
+    panel_right = min(frame.shape[1] - 12, 560)
+    max_text_width = max(1, panel_right - 36)
+
+    # Wrap by rendered pixel width so longer class lists stay inside the panel.
+    wrapped_lines: list[str] = []
+    for line in lines:
+        current = ""
+        for word in line.split():
+            candidate = f"{current} {word}".strip()
+            text_width = cv2.getTextSize(candidate, font, font_scale, 2)[0][0]
+            if current and text_width > max_text_width:
+                wrapped_lines.append(current)
+                current = word
+            else:
+                current = candidate
+        if current:
+            wrapped_lines.append(current)
+
+    panel_height = padding * 2 + line_height * len(wrapped_lines)
+    cv2.rectangle(frame, (12, 12), (panel_right, panel_height),
                   (20, 25, 35), thickness=-1)
-    for index, line in enumerate(lines):
+    for index, line in enumerate(wrapped_lines):
         y = padding + 22 + index * line_height
         cv2.putText(frame, line, (24, y), font, font_scale,
                     (245, 247, 250), 2, cv2.LINE_AA)
@@ -197,20 +215,37 @@ def main() -> None:
                         cv2.circle(frame, (x, y), 3, (0, 220, 130), -1, cv2.LINE_AA)
                 display_frame = cv2.flip(frame, 1)
 
+<<<<<<< Updated upstream
                 if not result.hand_landmarks:
                     lines = ["Sign: No hand detected", "Confidence: --"]
                 elif latest_label is not None:
                     if latest_confidence < args.min_confidence:
                         lines = [f"Sign: Uncertain ({latest_label})",
                                  f"Confidence: {latest_confidence:.0%}"]
+=======
+                if current_frame_features is None:
+                    status_lines = ["Sign: No hand detected", "Confidence: --"]
+                elif len(feature_window) < WINDOW_FRAMES:
+                    status_lines = ["Sign: Collecting frames...",
+                                    f"Window: {len(feature_window)}/{WINDOW_FRAMES}"]
+                elif latest_label is not None:
+                    if latest_confidence < args.min_confidence:
+                        status_lines = [f"Sign: Uncertain (top: {latest_label})",
+                                        f"Confidence: {latest_confidence:.0%}"]
+>>>>>>> Stashed changes
                     else:
-                        lines = [f"Sign: {latest_label}",
-                                 f"Confidence: {latest_confidence:.0%}"]
+                        status_lines = [f"Sign: {latest_label}",
+                                        f"Confidence: {latest_confidence:.0%}"]
                 else:
-                    lines = ["Sign: Waiting for prediction", "Confidence: --"]
+                    status_lines = ["Sign: Waiting for prediction", "Confidence: --"]
 
+<<<<<<< Updated upstream
                 if current_frame_features is not None and np.isnan(current_frame_features[126:]).all():
                     lines.append("Spatial unavailable: show shoulders")
+=======
+                signs_line = "Recognizes: " + ", ".join(map(str, classes))
+                lines = [signs_line, *status_lines]
+>>>>>>> Stashed changes
                 draw_text_panel(display_frame, lines)
                 cv2.putText(display_frame, "Q / Esc: quit",
                             (18, display_frame.shape[0] - 18),
