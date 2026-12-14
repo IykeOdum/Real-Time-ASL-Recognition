@@ -215,37 +215,23 @@ def main() -> None:
                         cv2.circle(frame, (x, y), 3, (0, 220, 130), -1, cv2.LINE_AA)
                 display_frame = cv2.flip(frame, 1)
 
-<<<<<<< Updated upstream
-                if not result.hand_landmarks:
-                    lines = ["Sign: No hand detected", "Confidence: --"]
-                elif latest_label is not None:
-                    if latest_confidence < args.min_confidence:
-                        lines = [f"Sign: Uncertain ({latest_label})",
-                                 f"Confidence: {latest_confidence:.0%}"]
-=======
                 if current_frame_features is None:
                     status_lines = ["Sign: No hand detected", "Confidence: --"]
-                elif len(feature_window) < WINDOW_FRAMES:
-                    status_lines = ["Sign: Collecting frames...",
-                                    f"Window: {len(feature_window)}/{WINDOW_FRAMES}"]
                 elif latest_label is not None:
                     if latest_confidence < args.min_confidence:
-                        status_lines = [f"Sign: Uncertain (top: {latest_label})",
+                        status_lines = [f"Sign: Uncertain ({latest_label})",
                                         f"Confidence: {latest_confidence:.0%}"]
->>>>>>> Stashed changes
                     else:
                         status_lines = [f"Sign: {latest_label}",
                                         f"Confidence: {latest_confidence:.0%}"]
                 else:
                     status_lines = ["Sign: Waiting for prediction", "Confidence: --"]
 
-<<<<<<< Updated upstream
                 if current_frame_features is not None and np.isnan(current_frame_features[126:]).all():
-                    lines.append("Spatial unavailable: show shoulders")
-=======
+                    status_lines.append("Spatial unavailable: show shoulders")
+
                 signs_line = "Recognizes: " + ", ".join(map(str, classes))
                 lines = [signs_line, *status_lines]
->>>>>>> Stashed changes
                 draw_text_panel(display_frame, lines)
                 cv2.putText(display_frame, "Q / Esc: quit",
                             (18, display_frame.shape[0] - 18),
